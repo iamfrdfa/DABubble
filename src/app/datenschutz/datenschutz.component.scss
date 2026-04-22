@@ -1,0 +1,33 @@
+@use '../legal-shared';
+
+.legal-content {
+
+  ul {
+    margin: 12px 0 12px 24px;
+    line-height: 1.8;
+    color: #535872;
+  }
+
+  a {
+    color: #5b5de6;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    hyphens: auto;
+    transition: border-color 0.2s;
+
+    &:hover {
+      border-bottom-color: #5b5de6;
+    }
+  }
+}
+
+.contact-info {
+  background: #f0f7ff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 32px;
+  border-left: 4px solid #5b5de6;
+}
+

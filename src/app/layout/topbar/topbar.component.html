@@ -1,0 +1,229 @@
+<header class="topbar">
+    <div class="topbar__brand" aria-label="DABubble">
+        @if (ui.isMobile() && !ui.isSidebarOpen()) {
+            <button
+                type="button"
+                class="topbar__back-btn"
+                (click)="onMobileBack()"
+                aria-label="Zurück zur Sidebar"
+            >
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <img
+                src="assets/pictures/workspace_logo.svg"
+                alt=""
+                class="topbar__workspace-logo"
+            />
+            <span class="topbar__name">Devspace</span>
+        } @else {
+            <img
+                class="topbar__logo"
+                src="assets/pictures/Logo.svg"
+                alt="DABubble Logo"
+            />
+            <span class="topbar__name">DABubble</span>
+        }
+    </div>
+
+    @if ((!ui.isMobile() || ui.isSidebarOpen()) && !isSidebarSearchViewport) {
+        <div class="topbar__search">
+            <div class="topbar__search-input">
+                <input
+                    type="text"
+                    placeholder="Devspace durchsuchen"
+                    [value]="searchTerm"
+                    (input)="onSearchInput($any($event.target).value)"
+                    (keydown)="onSearchKeydown($event)"
+                    (blur)="onSearchBlur()"
+                    (focus)="onSearchFocus()"
+                />
+                <span
+                    class="material-symbols-outlined topbar__search-icon"
+                    aria-hidden="true"
+                >
+                search
+            </span>
+
+                @if (showSearchResults) {
+                    <div
+                        class="search-results"
+                        (mousedown)="$event.preventDefault()"
+                    >
+                        @if (isSearching) {
+                            <p class="search-results__loading">
+                            <span
+                                class="search-results__spinner"
+                                aria-hidden="true"
+                            ></span>
+                                Suche läuft…
+                            </p>
+                        }
+
+                        @if (channelResults.length) {
+                            <section>
+                                <h5>Channels</h5>
+                                @for (
+                                    channel of channelResults;
+                                    track channel.id;
+                                    let i = $index
+                                    ) {
+                                    <button
+                                        type="button"
+                                        [class.active]="activeResultIndex === i"
+                                        (click)="navigateToChannel(channel.id)"
+                                    >
+                                        # {{ channel.name }}
+                                    </button>
+                                }
+                            </section>
+                        }
+
+                        @if (userResults.length) {
+                            <section>
+                                <h5>Benutzer</h5>
+                                @for (
+                                    user of userResults;
+                                    track user.id;
+                                    let i = $index
+                                    ) {
+                                    <button
+                                        type="button"
+                                        [class.active]="
+                                        activeResultIndex ===
+                                        channelResults.length + i
+                                    "
+                                        (click)="navigateToUser(user)"
+                                    >
+                                        {{ user.name }} · {{ user.email }}
+                                    </button>
+                                }
+                            </section>
+                        }
+
+                        @if (messageResults.length) {
+                            <section>
+                                <h5>Nachrichten</h5>
+                                @for (
+                                    message of messageResults;
+                                    track message.id;
+                                    let i = $index
+                                    ) {
+                                    <button
+                                        type="button"
+                                        [class.active]="
+                                        activeResultIndex ===
+                                        channelResults.length +
+                                            userResults.length +
+                                            i
+                                    "
+                                        (click)="navigateToMessage(message)"
+                                    >
+                                        {{ message.text }}
+                                    </button>
+                                }
+                            </section>
+                        }
+
+                        @if (
+                            !isSearching &&
+                            !channelResults.length &&
+                            !userResults.length &&
+                            !messageResults.length
+                            ) {
+                            <p class="search-results__empty">Keine Treffer</p>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="topbar__user">
+        <span class="topbar__username">{{ displayName }}</span>
+        <div class="topbar__avatar-wrap">
+            <button
+                type="button"
+                class="topbar__avatar-trigger"
+                [disabled]="!isMobileUserMenuViewport"
+                [attr.aria-label]="
+                    isMobileUserMenuViewport
+                        ? 'User Menü öffnen'
+                        : null
+                "
+                [attr.aria-haspopup]="
+                    isMobileUserMenuViewport ? 'menu' : null
+                "
+                [attr.aria-expanded]="
+                    isMobileUserMenuViewport ? showUserMenu : null
+                "
+                (click)="onAvatarMenuClick()"
+            >
+                @if (showAvatarImage && avatarUrl) {
+                    <img
+                        class="topbar__avatar"
+                        [src]="avatarUrl"
+                        [alt]="displayName"
+                        (error)="onAvatarError()"
+                    />
+                } @else {
+                    <div
+                        class="topbar__avatar-fallback"
+                        [attr.aria-label]="displayName"
+                    >
+                        {{ initials }}
+                    </div>
+                }
+                <span class="status-dot" [ngClass]="presenceStatus"></span>
+            </button>
+        </div>
+        <button
+            type="button"
+            class="topbar__chevron"
+            aria-label="User Menü öffnen"
+            (click)="toggleUserMenu()"
+        >
+            ▾
+        </button>
+
+        @if (showUserMenu) {
+            <div class="user-menu">
+                <div
+                    class="user-menu__backdrop"
+                    (click)="closeUserMenu()"
+                ></div>
+                <div class="user-menu__content">
+                    <button
+                        type="button"
+                        class="user-menu__item"
+                        (click)="navigateToProfile()"
+                    >
+                        <span class="material-symbols-outlined">person</span>
+                        <span>Profil</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="user-menu__item"
+                        (click)="logout()"
+                    >
+                        <span class="material-symbols-outlined">logout</span>
+                        <span>Abmelden</span>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</header>
+
+@if (showProfile) {
+    <div class="profile-modal" (click)="closeProfile()">
+        <div class="profile-modal__panel" (click)="$event.stopPropagation()">
+            <app-show-profile
+                [initialDisplayName]="displayName"
+                [initialEmail]="email"
+                [initialAvatarUrl]="avatarUrl"
+                [isGuestUser]="isGuestUser"
+                (close)="closeProfile()"
+            ></app-show-profile>
+        </div>
+    </div>
+}

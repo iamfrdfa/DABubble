@@ -1,0 +1,169 @@
+<section class="show-profile" aria-label="Profil">
+    <header class="show-profile__header">
+        <h2 class="show-profile__title">
+            @if (isEditing) { Dein Profil bearbeiten } @else { Profil }
+        </h2>
+	        <button
+	            type="button"
+	            class="show-profile__close"
+	            aria-label="Profil schließen"
+	            (click)="requestClose()"
+	        >
+	            <img src="assets/pictures/close.svg" alt="" />
+	        </button>
+	    </header>
+
+    <div class="show-profile__avatar-wrap">
+        <button
+            type="button"
+            class="show-profile__avatar"
+            [class.show-profile__avatar--editable]="isEditing && !isSaving && !isGuestUser"
+            [attr.aria-label]="isEditing && !isGuestUser ? 'Profilbild ändern' : null"
+            [attr.aria-expanded]="isEditing && !isGuestUser ? showAvatarPicker : null"
+            [disabled]="!isEditing || isSaving || isGuestUser"
+            (click)="toggleAvatarPicker()"
+        >
+            @if (activeAvatarUrl) {
+                <img [src]="activeAvatarUrl" [alt]="displayName" />
+            } @else {
+                <div class="show-profile__avatar-fallback" aria-hidden="true">
+                    {{ initials }}
+                </div>
+            }
+        </button>
+
+        @if (isGuestUser) {
+            <span class="show-profile__guest-avatar-note">
+                Als Gast-User kannst du dein Profilbild nicht ändern.
+            </span>
+        }
+
+        @if (isEditing && !isGuestUser) {
+            <span class="show-profile__avatar-hint">Profilbild anklicken zum Ändern</span>
+            @if (showAvatarPicker) {
+                <div class="show-profile__avatar-picker">
+                    <div class="show-profile__avatar-options">
+                        @for (avatar of avatars; track avatar.id) {
+                            <button
+                                type="button"
+                                class="show-profile__avatar-option"
+                                [class.selected]="selectedAvatarId === avatar.id"
+                                [attr.title]="avatar.name"
+                                (click)="selectAvatar(avatar.id)"
+                            >
+                                <img [src]="'assets/pictures/' + avatar.path" [alt]="avatar.name" />
+                            </button>
+                        }
+
+                        <button
+                            type="button"
+                            class="show-profile__avatar-add"
+                            title="Eigenes Foto hochladen"
+                            (click)="onUploadClick(fileInput)"
+                        >
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <input
+                        #fileInput
+                        type="file"
+                        accept="image/*"
+                        class="show-profile__hidden-upload-input"
+                        (change)="handleFileUpload($event)"
+                    />
+
+                    @if (uploadError) {
+                        <p class="show-profile__upload-error">{{ uploadError }}</p>
+                    }
+                </div>
+            }
+        }
+    </div>
+
+    @if (!isEditing) {
+        <div class="show-profile__changes_container">
+	            <div class="show-profile__name-row">
+	                <h3 class="show-profile__name">{{ displayName }}</h3>
+                @if (!isGuestUser) {
+                    <button
+                        type="button"
+                        class="show-profile__edit"
+                        (click)="enterEditMode()"
+                    >
+                        Bearbeiten
+                    </button>
+                }
+            </div>
+
+            <div class="show-profile__status">
+                <img
+                    class="show-profile__status-icon"
+                    src="assets/pictures/Online.svg"
+                    alt=""
+                />
+                <span>Active</span>
+            </div>
+        </div>
+
+        <div class="show-profile__mail">
+            <div class="show-profile__mail-label">
+                <img src="assets/pictures/mail.svg" alt="" />
+                <span>E-Mail-Adresse</span>
+            </div>
+            @if (email) {
+                <a class="show-profile__mail-value" [href]="'mailto:' + email">
+                    {{ email }}
+                </a>
+            } @else {
+                <span class="show-profile__mail-value">—</span>
+            }
+        </div>
+    } @else {
+        <form class="show-profile__edit-form">
+            <div class="show-profile__field-label">
+                <img
+                    class="show-profile__field-icon"
+                    src="assets/pictures/account_circle.svg"
+                    alt=""
+                    aria-hidden="true"
+                />
+                <span>Vollständiger Name</span>
+            </div>
+
+	            <div class="show-profile__edit-input">
+		                <input
+		                    type="text"
+		                    [value]="editDisplayName"
+		                    (input)="updateEditNameDraft(($any($event.target)).value)"
+		                    autocomplete="name"
+		                    [disabled]="isSaving"
+		                />
+                    @if (isEditNameEmpty) {
+                        <p class="show-profile__input-error">Bitte Namen eingeben</p>
+                    }
+		            </div>
+
+            <div class="show-profile__edit-actions">
+	                <button
+	                    class="show-profile__action show-profile__action--cancel"
+	                    type="button"
+	                    (click)="exitEditMode()"
+	                    [disabled]="isSaving"
+	                >
+	                    Abbrechen
+	                </button>
+	                <button
+	                    class="show-profile__action show-profile__action--save"
+	                    type="button"
+                    (click)="saveProfileEdit()"
+                    [disabled]="isSaving || isEditNameEmpty"
+                >
+	                    Speichern
+	                </button>
+	            </div>
+	        </form>
+	    }
+</section>
